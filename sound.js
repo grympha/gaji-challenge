@@ -1,5 +1,6 @@
+import {storage as profileStorage,keyFor} from './profile-store.js';
 import {SETTINGS_KEY,loadSoundSettings,persistSoundSettings,CUES,MUSIC,BEAT,LOOP_BEATS,scheduleTones} from './sound-core.js';
-const storage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
+const storage={getItem:k=>profileStorage.getItem(k),setItem:(k,v)=>profileStorage.setItem(k,v)};
 let settings=loadSoundSettings(storage),ctx=null,fxBus=null,musicBus=null,fxNodes=[],musicNodes=[],musicTimer=null,nextLoop=0,lastTap=0,unavailable=false,gesture=false,panelOpen=false;
 const $=id=>document.getElementById(id),t=(ms,en)=>document.documentElement.lang==='en'?en:ms;
 const stopNodes=nodes=>{for(const n of nodes)try{n.stop()}catch{}};
@@ -18,7 +19,7 @@ document.addEventListener('click',e=>{const target=e.target.closest?.('button,a,
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMusic();stopNodes(fxNodes);fxNodes=[];adjust()}else if(gesture){adjust();if(settings.music)music()}});
 window.addEventListener('pagehide',()=>{stopMusic();stopNodes(fxNodes);fxNodes=[]});
 window.addEventListener('pageshow',e=>{if(e.persisted){settings=loadSoundSettings(storage);gesture=false;renderPanel();adjust()}});
-window.addEventListener('storage',e=>{if(e.key===SETTINGS_KEY){settings=loadSoundSettings(storage);if(!settings.effects){stopNodes(fxNodes);fxNodes=[]}adjust();if(settings.music&&gesture)music();else stopMusic();renderPanel()}});
+window.addEventListener('storage',e=>{if(e.key===keyFor(SETTINGS_KEY)){settings=loadSoundSettings(storage);if(!settings.effects){stopNodes(fxNodes);fxNodes=[]}adjust();if(settings.music&&gesture)music();else stopMusic();renderPanel()}});
 function mount(){if(!$('sound-controls'))return;
  $('sound-button').onclick=()=>{panelOpen=!panelOpen;renderPanel()};$('sound-close').onclick=()=>{panelOpen=false;renderPanel();$('sound-button').focus()};$('sound-effects').onchange=e=>{gestureStart();update({effects:e.target.checked});if(settings.effects)playSound('tap')};$('sound-music').onchange=e=>{gestureStart();update({music:e.target.checked})};$('sound-volume').oninput=e=>{gestureStart();update({volume:Number(e.target.value)/100})};$('sound-test').onclick=()=>{gestureStart();if(settings.effects&&settings.volume>0)playSound('income');else $('sound-status').textContent=t('Hidupkan kesan bunyi dan naikkan kelantangan untuk mencuba.','Turn on sound effects and raise volume to test.')};
  new MutationObserver(renderPanel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});renderPanel()

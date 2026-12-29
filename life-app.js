@@ -1,3 +1,4 @@
+import {storage as profileStorage,keyFor} from './profile-store.js';
 import * as city from './city.js';
 import * as homes from './homes.js';
 import * as lifetime from './lifetime.js';
@@ -24,9 +25,9 @@ import * as legacy from './legacy.js';
 import {summary as legacySummary,dashboard as legacyDashboard,endingPage,archivePanel} from './legacy-view.js';
 import {CATS,incomeEvent} from './real.js';
 const KEY='gaji-life-v1',LANG='gaji-challenge-v1-lang',by=id=>document.getElementById(id);
-function get(k){try{return localStorage.getItem(k)}catch{return null}}
-function set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
-function remove(k){try{localStorage.removeItem(k)}catch{}}
+function get(k){try{return profileStorage.getItem(k)}catch{return null}}
+function set(k,v){try{profileStorage.setItem(k,v);return true}catch{return false}}
+function remove(k){try{profileStorage.removeItem(k)}catch{}}
 let activeTab='home',shopPreview={},shopAsset='',eventSelected='';
 let lang=get(LANG)==='en'?1:0,s=life.enableLifetime(life.enableAdventure(life.restoreLife(get(KEY)))),selectedTrack='tech',actionId='',pace=get('gaji-life-pace-v1')==='full'?'full':'quick',status='',saveAvailable=true,lifestyleOpen=false,hustleOpen=false,legacyOpen=false,legacyPlan='',assetOpen=false,leaveType='annual',leaveMonth=s?.month||1,leaveDays=3;
 const t=(a,b)=>lang?b:a,L=a=>a[lang],money=n=>(n<0?'−':'')+'RM'+Math.abs(n).toLocaleString('en-MY'),delta=n=>n===0?'RM0':n>0?'+'+money(n):money(n),sign=n=>n>0?'+'+n:String(n);
@@ -258,3 +259,5 @@ by('life').addEventListener('click',e=>{
 });
 by('life').addEventListener('change',e=>{const k=e.target.dataset.leaveField;if(!k)return;if(k==='type'){leaveType=e.target.value;if(leaveType!=='annual')leaveMonth=s.month}if(k==='month')leaveMonth=Number(e.target.value);if(k==='days')leaveDays=Number(e.target.value);render()});
 render();
+
+window.addEventListener("storage",event=>{if([KEY,ARCHIVE].some(k=>event.key===keyFor(k)))location.reload()});

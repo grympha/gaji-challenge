@@ -1,3 +1,4 @@
+import {storage as profileStorage,keyFor} from './profile-store.js';
 import {playSound} from './sound.js';
 import {decisionCue,transferCue} from './sound-core.js';
 import {MODES,CATS,getEvent,newGame,choice,advance,summary,restore,PROFILES,FUND_AMOUNTS,BADGES,budget,isReal,profileOf,transfer,previewChoice,optionOrder,incomeEvent} from './real.js';
@@ -5,9 +6,9 @@ import {malaysiaDate,dailyCode,newDaily,restoreDaily,readBests,recordBest} from 
 import {makeScorecard} from './scorecard.js';
 const $=id=>document.getElementById(id);
 const KEY='gaji-challenge-v1', DAILY=KEY+'-daily', BEST=KEY+'-best', ACTIVE=KEY+'-active';
-function get(k){try{return localStorage.getItem(k)}catch{return null}}
-function set(k,v){try{localStorage.setItem(k,v)}catch{}}
-function rm(k){try{localStorage.removeItem(k)}catch{}}
+function get(k){try{return profileStorage.getItem(k)}catch{return null}}
+function set(k,v){try{profileStorage.setItem(k,v)}catch{}}
+function rm(k){try{profileStorage.removeItem(k)}catch{}}
 let lang=get(KEY+'-lang')==='en'?1:0,selected='normal',selectedProfile='single',selectedFund=100,toast='';
 let daily=restoreDaily(get(DAILY)),kind=get(ACTIVE)==='daily'&&daily?'daily':'regular',dailyDate=kind==='daily'?daily.date:null;
 let state=kind==='daily'?daily.state:restore(get(KEY)),view=state?(state.phase==='end'?'end':'resume'):'home';
@@ -140,3 +141,5 @@ $('game').addEventListener('click',async e=>{
  }
 });
 update();
+
+window.addEventListener("storage",event=>{if([KEY,DAILY,BEST,ACTIVE].some(k=>event.key===keyFor(k)))location.reload()});

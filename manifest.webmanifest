@@ -1,0 +1,39 @@
+{
+  "id": "/gaji-challenge/",
+  "name": "Gaji Challenge",
+  "short_name": "Gaji",
+  "description": "30 days, one salary. Plan your life journey and build financial skills.",
+  "lang": "ms",
+  "start_url": "/gaji-challenge/",
+  "scope": "/gaji-challenge/",
+  "display": "standalone",
+  "background_color": "#fbf9ed",
+  "theme_color": "#182d27",
+  "icons": [
+    {
+      "src": "/gaji-challenge/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/gaji-challenge/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/gaji-challenge/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Life Journey",
+      "short_name": "Life Journey",
+      "url": "/gaji-challenge/life.html"
+    }
+  ]
+}

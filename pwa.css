@@ -1,0 +1,5 @@
+.pwa-panel{margin:16px 23px 0;padding:13px 15px;border:1px solid #d6d6c3;border-radius:13px;background:#f0f2e4;color:var(--dark);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+.pwa-copy{min-width:0}.pwa-heading{display:block;font-size:.95rem;font-weight:850}.pwa-status{display:block;font-size:.83rem;color:var(--muted);margin-top:2px}.pwa-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.pwa-actions button{border:1px solid #17684a;border-radius:9px;background:#fff;color:#17684a;padding:8px 12px;min-height:40px;font-size:.85rem;font-weight:800}.pwa-actions #pwa-update{background:#17684a;color:#fff}.pwa-help{grid-column:1/-1;margin:0;font-size:.85rem;color:var(--muted)}.pwa-panel [hidden]{display:none!important}
+@media(max-width:420px){.pwa-panel{margin:12px 16px 0;padding:11px}.pwa-actions button{padding:7px 9px}}
+
+.backup-link{display:block;text-align:center;margin:12px auto;padding:12px;min-height:44px;color:#23563e;font-weight:700;max-width:420px}

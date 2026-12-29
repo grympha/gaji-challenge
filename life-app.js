@@ -1,4 +1,5 @@
 import {storage as profileStorage,keyFor} from './profile-store.js';
+import {recoveryPrompt,recoveryNotice,downloadRecovery} from './recovery-ui.js';
 import * as city from './city.js';
 import * as homes from './homes.js';
 import * as lifetime from './lifetime.js';
@@ -41,7 +42,7 @@ function render(){
  by('life-foot').textContent=t('Kehidupan fiksyen. Semua gaji, deposit, tempoh bayaran dan kos ialah contoh permainan, bukan jangkaan atau nasihat kewangan. Tiada transaksi sebenar.','Fictional life. All salaries, deposits, payment terms and expenses are illustrative game values, not forecasts or financial advice. No real transactions.');
  const shell=document.querySelector('.life-shell'),dash=Boolean(s&&!s.ending&&s.phase!=='play');
  shell.classList.toggle('dashboard-mode',dash);shell.classList.toggle('playing-mode',Boolean(s?.phase==='play'));
- by('life').innerHTML=(!s?intro()+archivePanel(records(),lang):s.ending?endingPage(s,lang,records(),status):s.phase==='play'?play():dashboardPage())+(!saveAvailable?'<p class="challenge-note">'+t('Simpanan pelayar tidak tersedia. Kemajuan mungkin tidak kekal selepas ditutup.','Browser storage unavailable. Progress may not survive closing the game.')+'</p>':'');
+ by('life').innerHTML=(!s?recoveryNotice(profileStorage,lang)+intro()+archivePanel(records(),lang):s.ending?endingPage(s,lang,records(),status):s.phase==='play'?play():dashboardPage())+(!saveAvailable?'<p class="challenge-note">'+t('Simpanan pelayar tidak tersedia. Kemajuan mungkin tidak kekal selepas ditutup.','Browser storage unavailable. Progress may not survive closing the game.')+'</p>':'');
 
 }
 function intro(){return `<section class="journey-hero graduate"><div class="journey-tag">${t('PERJALANAN HIDUP · BAB 1','LIFE JOURNEY · CHAPTER 1')}</div><span class="hero-symbol" aria-hidden="true">🎓</span><h1>${t('Tamat belajar.\nHidup bermula.','Graduated.\nLife begins.')}</h1><p>${t('Umur 22. Belum ada kerja tetap. Bermula dengan RM650 tunai dan RM100 dana kecemasan. Keputusan anda membentuk masa depan.','Age 22. No permanent job yet. Start with RM650 cash and RM100 in your emergency fund. Your decisions shape your future.')}</p></section>
@@ -223,7 +224,7 @@ by('life').addEventListener('click',e=>{
    case 'legacy-year-apply':if(legacyPlan&&confirm(t('Simulasi sehingga 12 bulan dengan pelan terpilih? Gaji, komitmen dan kesihatan akan berubah mengikut pratonton. Tiada transaksi sebenar.','Simulate up to 12 months with this plan? Salary, costs and wellbeing follow the preview. No real transactions.'))){const next=legacy.simulateYear(s,legacyPlan,true);legacyPlan='';show(next,true,next.month-s.month+' '+t('bulan lengkap. Lihat ringkasan perjalanan.','months completed. Review your journey summary.'),'month')}break;
    case 'legacy-finish':if(confirm(t('Tutup perjalanan ini? Anda boleh meneruskan hidup ini atau menyimpan ringkasan dan mulakan yang baharu.','Finish this journey? You can continue this life or archive the summary and start another.'))){legacyOpen=false;show(legacy.finish(s,b.dataset.mode,life.monthlyBills(s)),true,'','milestone')}break;
    case 'legacy-reopen':legacyOpen=true;show(legacy.reopen(s),true,t('Perjalanan diteruskan.','Journey resumed.'),'day');break;
-   case 'legacy-restart':if(s.ending&&confirm(t('Simpan ringkasan dan gantikan perjalanan terperinci ini dengan permainan baharu? Cabaran harian dan biasa kekal.','Archive the summary and replace this detailed journey with a new game? Daily and regular games remain unchanged.'))){const next=life.enableAdventure(life.newLife(b.dataset.track)),saved=legacy.archive(records(),s.ending);if(!set(ARCHIVE,JSON.stringify(saved))||!set(KEY,JSON.stringify(next))){status=t('Simpanan tidak tersedia. Perjalanan lama kekal.','Storage unavailable. Your previous journey is kept.');render();break}legacyOpen=false;lifestyleOpen=false;hustleOpen=false;legacyPlan='';actionId='';show(next,true,'','day')}break;
+   case 'legacy-restart':if(s.ending&&recoveryPrompt(profileStorage,[ARCHIVE],lang)&&confirm(t('Simpan ringkasan dan gantikan perjalanan terperinci ini dengan permainan baharu? Cabaran harian dan biasa kekal.','Archive the summary and replace this detailed journey with a new game? Daily and regular games remain unchanged.'))){const next=life.enableAdventure(life.newLife(b.dataset.track)),saved=legacy.archive(records(),s.ending);if(!set(ARCHIVE,JSON.stringify(saved))||!set(KEY,JSON.stringify(next))){status=t('Simpanan tidak tersedia. Perjalanan lama kekal.','Storage unavailable. Your previous journey is kept.');render();break}legacyOpen=false;lifestyleOpen=false;hustleOpen=false;legacyPlan='';actionId='';show(next,true,'','day')}break;
    case 'hustle-open':if(s&&s.phase!=='play'){activeTab='finance';hustleOpen=true;lifestyleOpen=false;assetOpen=false;status='';render();window.scrollTo(0,0)}break;
    case 'hustle-close':activeTab='finance';hustleOpen=false;status='';render();window.scrollTo(0,0);break;
    case 'hustle-start':{const kind=b.dataset.kind,stock=Number(b.dataset.stock||10);if(kind!=='stall'||confirm(t('Gunakan '+money(hustle.stallCost(stock))+' tunai permainan sebagai modal? Keuntungan tidak dijamin dalam simulasi.','Use '+money(hustle.stallCost(stock))+' game cash as business capital? Simulated profit is not guaranteed.'))){show(hustle.start(s,kind,stock),true,'','day')}break;}
@@ -239,7 +240,8 @@ by('life').addEventListener('click',e=>{
    case 'lifestyle-style':show(look.choose(s,b.dataset.group,b.dataset.id),false,t('Gaya dikemas kini.','Style updated.'),'decision');break;
    case 'lifestyle-buy':{const x=look.ITEMS.find(o=>o.id===b.dataset.id);if(!x)break;if(confirm(t('Beli '+L(x.label)+' dengan '+money(x.price)+' tunai permainan? Tiada wang sebenar.','Buy '+L(x.label)+' for '+money(x.price)+' simulated cash? No real money.')))show(look.buy(s,x.id),false,t('Hiasan dibeli dan dipaparkan.','Item purchased and displayed.'),'save');break;}
    case 'lifestyle-toggle':show(look.toggle(s,b.dataset.id),false,t('Hiasan dikemas kini.','Display updated.'),'decision');break;
-   case 'start-life':show(life.enableAdventure(life.newLife(selectedTrack)),true,'','day');break;
+   case 'recovery-export':downloadRecovery(profileStorage);break;
+   case 'start-life':if(!recoveryPrompt(profileStorage,[KEY],lang))break;show(life.enableAdventure(life.newLife(selectedTrack)),true,'','day');break;
    case 'begin-month':show(life.startMonth(s,actionId,pace,2,true),true,'','day');break;
    case 'next-day':{const next=life.nextDay(s);show(next,true,'',next.phase==='recap'?'month':'day');break;}
    case 'reserve':show(life.reserve(s,Number(b.dataset.amount)),false,'',transferCue(Number(b.dataset.amount)));break;

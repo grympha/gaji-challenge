@@ -47,3 +47,8 @@ footer{padding:19px 23px 24px;color:#647266;font-size:.81rem;text-align:center;l
 .sound-button{min-height:44px!important}
 .shell main .tiny-btn{min-height:44px}
 @media(max-width:365px){.top .header-actions{gap:5px}.top{gap:5px}}
+
+/* Recovery safeguards and more comfortable touch targets. */
+.recovery-notice{background:#fff6d8;border:1px solid #b58a3c;border-left-width:4px;border-radius:12px;padding:14px;margin:12px 0;color:#3d3215;overflow-wrap:anywhere}
+.recovery-notice h2{font-size:1.12rem;margin:0 0 6px}.recovery-notice p{font-size:.92rem;margin:6px 0;line-height:1.4}.recovery-notice small{display:block;margin-top:8px}
+.daily-link,.backup-link,details>summary{min-height:44px}.backup-link{display:flex;align-items:center;padding-block:8px}.recovery-notice button{min-height:44px}

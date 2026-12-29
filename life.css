@@ -259,3 +259,5 @@
 .future-account>div:first-child{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.future-account h3{flex:1;margin:0;font-size:1rem}.future-account strong{font-size:1.1rem}
 .future-actions,.future-choices{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.future-actions button,.future-choices button{background:#f7f8e9;border:1px solid #a2b78f;border-radius:8px;padding:8px;min-height:44px;font-weight:750;color:#254a30;flex:1;min-width:62px}.future-choices button.active{background:#d4eac0;border:2px solid #467d50}.future-card button:disabled{opacity:.5}
 .future-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.future-metrics>div{padding:8px 5px;background:#e9eedc;border-radius:8px;display:grid;gap:4px}.future-metrics small{font-size:.75rem}.future-metrics b{font-size:.95rem}.future-card p{font-size:.9rem;line-height:1.45}
+
+.return-link{min-height:44px;display:inline-flex;align-items:center}

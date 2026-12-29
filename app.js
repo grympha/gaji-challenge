@@ -4,6 +4,8 @@ import {decisionCue,transferCue} from './sound-core.js';
 import {MODES,CATS,getEvent,newGame,choice,advance,summary,restore,PROFILES,FUND_AMOUNTS,BADGES,budget,isReal,profileOf,transfer,previewChoice,optionOrder,incomeEvent} from './real.js';
 import {malaysiaDate,dailyCode,newDaily,restoreDaily,readBests,recordBest} from './daily.js';
 import {makeScorecard} from './scorecard.js';
+import {inspect} from './backup-core.js';
+import {recoveryPrompt,recoveryNotice,downloadRecovery} from './recovery-ui.js';
 const $=id=>document.getElementById(id);
 const KEY='gaji-challenge-v1', DAILY=KEY+'-daily', BEST=KEY+'-best', ACTIVE=KEY+'-active';
 function get(k){try{return profileStorage.getItem(k)}catch{return null}}
@@ -14,6 +16,7 @@ let daily=restoreDaily(get(DAILY)),kind=get(ACTIVE)==='daily'&&daily?'daily':'re
 let state=kind==='daily'?daily.state:restore(get(KEY)),view=state?(state.phase==='end'?'end':'resume'):'home';
 
 const t=(ms,en)=>lang?en:ms,L=a=>a[lang],money=n=>'RM'+Math.abs(n).toLocaleString('en-MY',{maximumFractionDigits:0}),cash=n=>(n<0?'−':'')+money(n),delta=n=>n===0?'RM0':(n<0?'−':'+')+money(n),sg=n=>n>0?'+'+n:String(n),getMode=()=>MODES.find(m=>m.id===selected),mode=()=>MODES.find(m=>m.id===state.mode);
+function lifeLabel(){try{const r=inspect(profileStorage,['gaji-life-v1']);return r.invalid.length?t('Semak pemulihan perjalanan','Review Life Journey recovery'):r.validData['gaji-life-v1']?t('Sambung perjalanan hidup','Continue Life Journey'):t('Mulakan perjalanan hidup','Start Life Journey')}catch{return t('Semak perjalanan hidup','Review Life Journey')}}
 const wallet='<svg class="wallet" viewBox="0 0 150 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M25 51 37 14 126 38 109 98Z" fill="#dcf1bb" stroke="#153b2d" stroke-width="4"/><path d="M39 27 111 46 99 80 31 62Z" fill="#9ccc79" stroke="#153b2d" stroke-width="2"/><circle cx="72" cy="54" r="14" fill="#edf6ce" stroke="#153b2d" stroke-width="2"/><text x="72" y="59" font-size="13" font-weight="900" text-anchor="middle" fill="#153b2d">RM</text><rect x="12" y="51" width="124" height="76" rx="13" fill="#ffda76" stroke="#153b2d" stroke-width="4"/><rect x="16" y="58" width="115" height="13" rx="4" fill="#dca951"/><rect x="90" y="80" width="48" height="30" rx="8" fill="#f7f0d9" stroke="#153b2d" stroke-width="3"/><circle cx="103" cy="95" r="4" fill="#1b5638"/><path d="M26 113h51" stroke="#a3772e" stroke-width="3" stroke-dasharray="3 5" stroke-linecap="round"/></svg>';
 function persist(){
  if(!state)return;
@@ -34,10 +37,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function update(){
  document.documentElement.lang=lang?'en':'ms';document.querySelector('.life-nav').textContent=lang?'Life Journey':'Hidup';$('language').textContent=lang?'BM':'EN';$('language').setAttribute('aria-label',lang?'Tukar ke Bahasa Melayu':'Switch to English');
  $('foot').textContent=t('Permainan fiksyen. Semua jumlah ialah contoh, bukan nasihat kewangan. Tiada wang sebenar.','Fictional game. All amounts are illustrative, not financial advice. No real money.');
- const root=$('game');root.dataset.view=view;root.innerHTML=view==='home'?home():view==='resume'?resume():view==='end'?result():view==='leaderboard'?leaderboard():play();
+ const root=$('game');root.dataset.view=view;root.innerHTML=(view==='home'?recoveryNotice(profileStorage,lang)+home():view==='resume'?resume():view==='end'?result():view==='leaderboard'?leaderboard():play());
 }
 function home(){const m=getMode(),b=budget(selected,selectedProfile,selectedFund);return `<section class="hero"><p class="eyebrow">${t('Mod kehidupan sebenar','Real-Life Mode')}</p><h1>${t('Boleh tahan sampai gaji?','Can you make it to payday?')}</h1><p>${t('30 hari. Satu gaji. Pilihan ada akibat.','30 days. One salary. Choices have consequences.')}</p>${wallet}</section>
-<div class="home-mode-grid"><section class="life-entry"><div class="daily-top"><span class="daily-kicker">${t('BARU · PERJALANAN HIDUP','NEW · LIFE JOURNEY')}</span><span>🎓</span></div><h2>${t('Dari graduan ke impian hidup','From graduate to life goals')}</h2><p>${t('Bulan demi bulan: cari kerja, naik pangkat, simpan untuk perkahwinan, kereta, rumah, percutian dan Umrah.','Month by month: find work, earn promotions, save for a wedding, car, house, holidays and Umrah.')}</p><div class="life-roadmap" aria-label="${t('Peringkat perjalanan hidup','Life Journey stages')}"><div><span>🎓</span><b>${t('Graduan','Graduate')}</b><small>${t('Cari kerja','Find a job')}</small></div><div><span>💼</span><b>${t('Kerjaya','Career')}</b><small>${t('Naik pangkat','Earn promotions')}</small></div><div><span>🏡</span><b>${t('Impian','Life goals')}</b><small>${t('Bina keluarga','Build your family')}</small></div><div><span>🌅</span><b>${t('Persaraan','Retirement')}</b><small>${t('Rancang masa depan','Plan your future')}</small></div></div><a class="life-entry-action" href="./life.html">${get('gaji-life-v1')?t('Sambung perjalanan hidup','Continue Life Journey'):t('Mulakan perjalanan hidup','Start Life Journey')}</a></section>
+<div class="home-mode-grid"><section class="life-entry"><div class="daily-top"><span class="daily-kicker">${t('BARU · PERJALANAN HIDUP','NEW · LIFE JOURNEY')}</span><span>🎓</span></div><h2>${t('Dari graduan ke impian hidup','From graduate to life goals')}</h2><p>${t('Bulan demi bulan: cari kerja, naik pangkat, simpan untuk perkahwinan, kereta, rumah, percutian dan Umrah.','Month by month: find work, earn promotions, save for a wedding, car, house, holidays and Umrah.')}</p><div class="life-roadmap" aria-label="${t('Peringkat perjalanan hidup','Life Journey stages')}"><div><span>🎓</span><b>${t('Graduan','Graduate')}</b><small>${t('Cari kerja','Find a job')}</small></div><div><span>💼</span><b>${t('Kerjaya','Career')}</b><small>${t('Naik pangkat','Earn promotions')}</small></div><div><span>🏡</span><b>${t('Impian','Life goals')}</b><small>${t('Bina keluarga','Build your family')}</small></div><div><span>🌅</span><b>${t('Persaraan','Retirement')}</b><small>${t('Rancang masa depan','Plan your future')}</small></div></div><a class="life-entry-action" href="./life.html">${lifeLabel()}</a></section>
 <div class="home-daily">${dailyPanel()}</div></div>
 ${savedRegularPanel()}
 <section class="ranking-entry"><div><strong>🏆 ${t('Statistik cabaran','Challenge stats')}</strong><small>${t('Lihat rekod peribadi anda.','View your personal records.')}</small></div><button data-action="leaderboard">${t('Lihat','View')}</button></section>
@@ -91,6 +94,7 @@ function startDaily(){
  const date=malaysiaDate(),saved=restoreDaily(get(DAILY));
  if(saved?.date===date&&saved.state.phase!=='end'){openDailySaved();return}
  if(saved&&saved.date!==date&&saved.state.phase!=='end'&&!confirm(t('Mulakan cabaran hari ini? Percubaan harian lama akan diganti. Bulan biasa kekal.','Start today’s challenge? The previous daily attempt will be replaced. Your regular month stays.')))return;
+ if(!recoveryPrompt(profileStorage,[DAILY],lang))return;
  kind='daily';dailyDate=date;state=newDaily(date);persist();playSound('day');nextView('play')
 }
 function restartActive(){
@@ -122,7 +126,8 @@ $('game').addEventListener('click',async e=>{
  if(b.dataset.fund!==undefined&&view==='home'){selectedFund=Number(b.dataset.fund);update();return}
  if(b.dataset.choice!==undefined&&view==='play'&&state.phase==='choice'){const before=state.cash;state=choice(state,Number(b.dataset.choice));persist();playSound(decisionCue(before,state.cash,state.history.at(-1)));update();return}
  switch(b.dataset.action){
- case 'start':if(view!=='home')return;{const previous=restore(get(KEY));if(previous&&previous.phase!=='end'&&!confirm(t('Bulan biasa sedia ada akan diganti. Teruskan?','Your existing regular month will be replaced. Continue?')))return;kind='regular';dailyDate=null;state=newGame(selected,selectedProfile,selectedFund);persist();playSound('day');nextView('play');}break;
+ case 'recovery-export':try{downloadRecovery(profileStorage)}catch{alert(t('Fail pemulihan tidak dapat dijana.','Recovery file could not be generated.'))}break;
+ case 'start':if(view!=='home')return;{if(!recoveryPrompt(profileStorage,[KEY],lang))return;const previous=restore(get(KEY));if(previous&&previous.phase!=='end'&&!confirm(t('Bulan biasa sedia ada akan diganti. Teruskan?','Your existing regular month will be replaced. Continue?')))return;kind='regular';dailyDate=null;state=newGame(selected,selectedProfile,selectedFund);persist();playSound('day');nextView('play');}break;
  case 'menu':goHome();break;
  case 'leaderboard':nextView('leaderboard');break;
  case 'daily-start':startDaily();break;
@@ -132,7 +137,7 @@ $('game').addEventListener('click',async e=>{
  case 'withdraw-fund':if(view==='play'&&state.phase==='choice'&&isReal(state)&&state.fund>=50){state=transfer(state,-50);persist();playSound(transferCue(-50));update();}break;
  case 'resume':if(!state)return;nextView(state.phase==='end'?'end':'play');break;
  case 'restart':restartActive();break;
- case 'next':if(!state||state.phase!=='review')return;state=advance(state);persist();if(kind==='daily'&&state.phase==='end')set(BEST,JSON.stringify(recordBest(get(BEST),dailyDate,state)));playSound(state.phase==='end'?'month':'day');nextView(state.phase==='end'?'end':'play');break;
+ case 'next':if(!state||state.phase!=='review')return;state=advance(state);persist();if(kind==='daily'&&state.phase==='end'&&recoveryPrompt(profileStorage,[BEST],lang))set(BEST,JSON.stringify(recordBest(get(BEST),dailyDate,state)));playSound(state.phase==='end'?'month':'day');nextView(state.phase==='end'?'end':'play');break;
  case 'new':if(kind==='daily'){state=newDaily(dailyDate);persist();nextView('play')}else goHome();break;
  case 'card':if(view==='end')await scorecard(false);break;
  case 'download':if(view==='end')await scorecard(true);break;

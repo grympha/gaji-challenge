@@ -5,3 +5,5 @@
 :root{--fb-bg:#e9e6d8;--fb-panel:#fbf9ed;--fb-field:#fffdf5;--fb-line:#b9c6b0;--fb-ink:#23352a;--fb-muted:#526458;--fb-accent:#17684a;--fb-accent-ink:#fff;--fb-success:#17684a;--fb-error:#9b312a;--fb-scheme:light;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 body{background:radial-gradient(ellipse at 5% 0,#f6eac3 0%,transparent 40%),var(--fb-bg)}
 .fb-header{background:#142e25;border-color:#142e25}.fb-header a{color:#ffd769}.fb-header button{color:#fff;background:#214e3a;border-color:#658775}.fb-icon{background:#ffd769;color:#142e25;border-color:#e3bb56}.fb-panel{box-shadow:0 4px 13px #182d270d}.fb-primary:hover:not(:disabled){background:#235d43}.fb-hero p,.fb-hint,.fb-privacy p{color:var(--fb-muted)}
+
+.fb-header .fb-back,.fb-privacy a{min-height:44px;display:inline-flex;align-items:center}.fb-privacy summary{min-height:44px}

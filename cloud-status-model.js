@@ -14,6 +14,7 @@ export function cloudStatusModel({profile=null,authUid=null,known=false,online=t
  else if(!matched){detail=['Google session disconnected · Sign in to sync your account','Sesi Google terputus · Log masuk untuk segerak akaun'];action=['Reconnect Google account','Sambungkan semula akaun Google'];tone='warning'}
  else if(busy){detail=['Syncing your account progress…','Menyegerakkan kemajuan akaun…'];tone='pending'}
  else if(message.startsWith('Cloud save changed')||message.startsWith('Two devices')){detail=['Different cloud progress · Review before replacing','Kemajuan awan berbeza · Semak sebelum mengganti'];tone='warning'}
+ else if(message.startsWith('Save recovery needed')){detail=['Save recovery needed · Review Cloud saves','Pemulihan diperlukan · Semak simpanan awan'];tone='warning'}
  else if(message.startsWith('Open Cloud saves')){detail=['Account selected · Connect your cloud record','Akaun dipilih · Sambungkan rekod awan'];tone='pending'}
  else if(message.startsWith('Cloud sync unavailable')){detail=['Cloud sync unavailable · Local progress retained','Segerakan awan tidak tersedia · Kemajuan setempat dikekalkan'];tone='warning'}
  else if(message.startsWith('No game')){detail=['No valid progress to sync yet','Belum ada kemajuan sah untuk disegerakkan'];tone='neutral'}

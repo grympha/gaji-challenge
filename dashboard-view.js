@@ -1,4 +1,5 @@
 import * as lifetime from './lifetime.js';
+import {monthlySalary} from './life.js';
 // Presentational Life Journey dashboard. No changes to game state or financial rules.
 export const TABS=[
  {id:'home',icon:'⌂',label:['Utama','Home'],desc:['Rancang bulan','Month plan']},
@@ -13,8 +14,8 @@ const money=n=>(n<0?'−':'')+'RM'+Math.abs(n).toLocaleString('en-MY');
 export const validTab=id=>TABS.some(x=>x.id===id);
 export function navButton(id,label,lang,extra=''){return '<button type="button" class="dash-link '+extra+'" data-tab="'+id+'">'+label+'</button>'}
 export function statusBar(s,lang){
- const v=[{label:t(lang,'Tunai','Cash'),value:money(s.cash),kind:'cash',alert:s.cash<0},{label:t(lang,'Dana','Reserve'),value:money(s.fund),kind:'fund'},{label:t(lang,'Sihat','Health'),value:s.health+'/100',kind:'health',alert:s.health<40},{label:t(lang,'Mood','Mood'),value:s.happy+'/100',kind:'mood',alert:s.happy<40}];
- return '<section class="dash-status" aria-label="'+t(lang,'Status kehidupan','Life status')+'"><div class="dash-month"><strong>'+t(lang,'Bulan','Month')+' '+s.month+'</strong><span>'+(s.phase==='recap'?t(lang,'Ringkasan','Summary'):t(lang,'Perancangan','Planning'))+'</span></div><div class="dash-metrics">'+v.map(x=>'<div class="dash-metric '+x.kind+(x.alert?' attention':'')+'"><small>'+x.label+'</small><b>'+x.value+'</b></div>').join('')+'</div></section>'
+ const v=[{label:t(lang,'Tunai','Cash'),value:money(s.cash),kind:'cash',alert:s.cash<0},{label:t(lang,'Dana','Reserve'),value:money(s.fund),kind:'fund'},{label:lifetime.retired(s)?t(lang,'Pengeluaran','Draw'):t(lang,'Gaji','Salary'),value:money(lifetime.retired(s)?lifetime.payout(s):monthlySalary(s)),kind:'pay'},{label:t(lang,'Sihat','Health'),value:s.health+'/100',kind:'health',alert:s.health<40},{label:t(lang,'Mood','Mood'),value:s.happy+'/100',kind:'mood',alert:s.happy<40}];
+ return '<section class="dash-status" aria-label="'+t(lang,'Status kehidupan','Life status')+'"><div class="dash-month"><strong>'+t(lang,'Bulan','Month')+' '+s.month+'</strong><span>'+(s.phase==='recap'?t(lang,'Ringkasan','Summary'):t(lang,'Perancangan','Planning'))+'</span><span class="dash-mobile-pay">'+v[2].label+' <b>'+v[2].value+'</b></span></div><div class="dash-metrics">'+v.map(x=>'<div class="dash-metric '+x.kind+(x.alert?' attention':'')+'"><small>'+x.label+'</small><b>'+x.value+'</b></div>').join('')+'</div></section>'
 }
 export function navigation(tab,lang){
  return '<nav class="dashboard-nav" aria-label="'+t(lang,'Navigasi perjalanan hidup','Life Journey navigation')+'"><div class="dash-nav-title">'+t(lang,'PERJALANAN HIDUP','LIFE JOURNEY')+'</div>'+TABS.map(x=>'<button type="button" class="dash-tab '+(x.id===tab?'active':'')+'" data-tab="'+x.id+'" aria-current="'+(x.id===tab?'page':'false')+'"><span class="dash-tab-icon" aria-hidden="true">'+x.icon+'</span><span class="dash-tab-label">'+x.label[lang]+'</span><small>'+x.desc[lang]+'</small></button>').join('')+'</nav>'

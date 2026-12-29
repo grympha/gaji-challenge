@@ -261,3 +261,79 @@
 .future-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.future-metrics>div{padding:8px 5px;background:#e9eedc;border-radius:8px;display:grid;gap:4px}.future-metrics small{font-size:.75rem}.future-metrics b{font-size:.95rem}.future-card p{font-size:.9rem;line-height:1.45}
 
 .return-link{min-height:44px;display:inline-flex;align-items:center}
+
+/* Life Journey command dashboard: concise overview, optional expandable activity groups. */
+.dash-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dash-metric.pay b{color:#f7e9b5}
+.dash-content .journey-command{display:grid;gap:8px;margin:0 0 10px;align-items:stretch;min-width:0}
+.journey-command .journey-summary{margin:0;min-width:0}
+.journey-command .dash-next{margin:0;align-content:center;display:grid;gap:5px;border-left:4px solid #ba9a49}
+.journey-command .dash-next p{margin:0}
+.journey-command .journey-summary .identity h1{font-size:clamp(1.15rem,3vw,1.5rem)}
+.journey-command .journey-summary .identity p{font-size:.84rem}
+.journey-command .journey-summary .salary{display:none} /* salary is now visible in the sticky status bar */
+.life-action-panel{padding:12px 14px;background:#e6efdc;border:1px solid #bdd0ac;border-radius:14px;margin:10px 0 13px;overflow-wrap:anywhere}
+.life-action-panel .primary{position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;margin:0!important}
+.life-action-panel .info,.life-action-panel .action-pace{font-size:.84rem;margin:6px 0;color:#425c42}
+.life-action-panel .action-pace{font-weight:800}
+.life-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.life-shortcuts button{min-width:0;width:100%;padding:8px 4px;line-height:1.2;font-size:.82rem;overflow-wrap:anywhere}
+.life-explore-title{margin:16px 0 8px}
+.life-explore-title h2{font-size:1.13rem;margin:0;color:#203e2d}
+.life-explore-title p{font-size:.83rem;color:#52634d;margin:4px 0}
+.life-group-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:10px 0 15px;min-width:0}
+.life-shell.dashboard-mode details.life-group{padding:0;margin:0;border:1px solid #bdcdb3;border-radius:14px;background:#fffdf4;overflow:visible;min-width:0}
+.life-shell.dashboard-mode details.life-group>summary{list-style:none;display:grid;grid-template-columns:38px minmax(0,1fr) 24px;gap:10px;align-items:center;padding:12px;min-height:64px;background:#f0f3e5;border-radius:13px;color:#18392e;cursor:pointer}
+.life-group>summary::-webkit-details-marker{display:none}
+.life-group>summary:hover{background:#e6efdb}
+.life-group>summary:focus-visible{outline:3px solid #ad7e28;outline-offset:3px}
+.life-group[open]>summary{border-radius:13px 13px 0 0;border-bottom:1px solid #c7d4b9;background:#e8efdb}
+.life-group-icon{display:grid;place-items:center;background:#e4ead4;border-radius:9px;width:38px;height:38px;font-size:1.25rem;color:#294e37}
+.life-group-copy{min-width:0;display:grid;gap:3px}
+.life-group-copy strong{font-size:.96rem;line-height:1.15;overflow-wrap:anywhere}
+.life-group-copy small{font-size:.76rem;line-height:1.27;color:#50654c;font-weight:600;overflow-wrap:anywhere}
+.life-group-chevron{display:grid;place-items:center;font-size:1.45rem;color:#315e3e;line-height:1;transition:transform .15s}
+.life-group[open]>summary .life-group-chevron{transform:rotate(180deg)}
+.life-group-body{padding:10px;min-width:0}
+.life-group-body>:first-child{margin-top:0}
+.life-group-body>:last-child{margin-bottom:0}
+.life-group-body .dash-card,.life-group-body .adventure-card,.life-group-body .lifestyle-card{border-radius:11px}
+.life-group-body .lifestyle-card{margin:0}
+.lifestyle-overview-art{border:1px solid #c4d1b4;border-radius:14px;background:#e9efda;overflow:hidden;margin:0 0 12px}
+.lifestyle-overview-art svg{display:block;width:100%;max-height:220px;object-fit:contain}
+.compact-lifestyle-hero{padding:14px;margin:0 0 10px}
+.compact-lifestyle-hero h2{font-size:clamp(1.3rem,3vw,1.7rem);line-height:1.15;margin:4px 0 6px;color:white}
+.compact-lifestyle-hero p:not(.journey-tag){font-size:.85rem;line-height:1.35;margin:6px 0}
+.compact-lifestyle-hero .lifestyle-balance{margin:7px 0 0}
+.finance-reserve .dash-heading-row{flex-wrap:wrap}
+@media(min-width:700px){
+ .life-group-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .life-group-grid>.life-group[open]{grid-column:1/-1}
+ .dash-content .journey-command{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .life-group-body{padding:14px}
+ .life-group-body .lifestyle-shop{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+}
+@media(max-width:549px){
+ .dash-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dash-metric{padding:6px 7px}
+ .dash-metric small{white-space:normal}
+ .life-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .life-shell.dashboard-mode details.life-group>summary{min-height:64px;padding:10px;gap:8px;grid-template-columns:32px minmax(0,1fr) 20px}
+ .life-group-icon{width:32px;height:32px}
+ .life-group-body{padding:7px}
+ .life-shell.dashboard-mode #life-foot{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.life-group-chevron{transition:none}}
+
+/* Mobile keeps salary in the month header, preserving space for the four vital stats. */
+.dash-mobile-pay{display:none}
+@media(max-width:549px){
+ .life-shell.dashboard-mode .dash-status .dash-month{flex-wrap:wrap;align-items:center}
+ .life-shell.dashboard-mode .dash-status .dash-mobile-pay{display:inline-flex;gap:3px;color:#ffe28b;font-weight:800;overflow-wrap:anywhere}
+ .life-shell.dashboard-mode .dash-status .dash-mobile-pay b{font-weight:900}
+ .life-shell.dashboard-mode .dash-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .life-shell.dashboard-mode .dash-metric.pay{display:none}
+ .life-shell.dashboard-mode .journey-command .journey-summary{padding:10px 12px}
+ .life-shell.dashboard-mode .journey-command .identity small,.life-shell.dashboard-mode .journey-command .identity p{font-size:.76rem}
+ .life-shell.dashboard-mode .journey-command .identity h1{font-size:1.1rem}
+}

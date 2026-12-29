@@ -11,7 +11,7 @@ function status(s){lastStatus=s;text('status',lang==='ms'?(MS_STATUS[s]||s):s)}
 function button(id,enable){$(id).disabled=!enable||busy}
 function text(id,value){$(id).textContent=value}
 function view(){
- document.documentElement.lang=lang;document.querySelectorAll('[data-copy]').forEach(el=>{if(el.id!=='status')el.textContent=T(el.dataset.copy)});status(lastStatus);text('cloud-lang',lang==='ms'?'EN':'BM');
+ document.documentElement.lang=lang;$('feedback-link').href='./feedback.html?lang='+lang;document.querySelectorAll('[data-copy]').forEach(el=>{if(el.id!=='status')el.textContent=T(el.dataset.copy)});status(lastStatus);text('cloud-lang',lang==='ms'?'EN':'BM');
  const logged=!!user,uid=user?.uid,account=uid&&slot(uid),local=logged&&hasProgress(account),guest=hasProgress(slot(null)),cloud=!!remote;
  const m=cloudActions({logged,local,guest,remote:cloud});
  text('who',logged?(user.email||T('accountTitle')):T('guestWho'));text('account-chip',T(logged?'signedChip':'guestChip'));

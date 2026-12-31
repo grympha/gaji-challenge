@@ -95,7 +95,7 @@ function startDaily(){
  if(saved?.date===date&&saved.state.phase!=='end'){openDailySaved();return}
  if(saved&&saved.date!==date&&saved.state.phase!=='end'&&!confirm(t('Mulakan cabaran hari ini? Percubaan harian lama akan diganti. Bulan biasa kekal.','Start today’s challenge? The previous daily attempt will be replaced. Your regular month stays.')))return;
  if(!recoveryPrompt(profileStorage,[DAILY],lang))return;
- kind='daily';dailyDate=date;state=newDaily(date);persist();playSound('day');nextView('play')
+ kind='daily';dailyDate=date;state=newDaily(date);globalThis.BeyondAnalytics?.track('game_start');persist();playSound('day');nextView('play')
 }
 function restartActive(){
  if(!state||!confirm(t('Mula semula? Kemajuan percubaan ini akan dipadam.','Restart? This attempt’s progress will be erased.')))return;
@@ -124,10 +124,10 @@ $('game').addEventListener('click',async e=>{
  if(b.dataset.mode&&view==='home'){selected=b.dataset.mode;update();return}
  if(b.dataset.profile&&view==='home'){selectedProfile=b.dataset.profile;update();return}
  if(b.dataset.fund!==undefined&&view==='home'){selectedFund=Number(b.dataset.fund);update();return}
- if(b.dataset.choice!==undefined&&view==='play'&&state.phase==='choice'){const before=state.cash;state=choice(state,Number(b.dataset.choice));persist();playSound(decisionCue(before,state.cash,state.history.at(-1)));update();return}
+ if(b.dataset.choice!==undefined&&view==='play'&&state.phase==='choice'){const before=state.cash;state=choice(state,Number(b.dataset.choice));globalThis.BeyondAnalytics?.track('game_play');persist();playSound(decisionCue(before,state.cash,state.history.at(-1)));update();return}
  switch(b.dataset.action){
  case 'recovery-export':try{downloadRecovery(profileStorage)}catch{alert(t('Fail pemulihan tidak dapat dijana.','Recovery file could not be generated.'))}break;
- case 'start':if(view!=='home')return;{if(!recoveryPrompt(profileStorage,[KEY],lang))return;const previous=restore(get(KEY));if(previous&&previous.phase!=='end'&&!confirm(t('Bulan biasa sedia ada akan diganti. Teruskan?','Your existing regular month will be replaced. Continue?')))return;kind='regular';dailyDate=null;state=newGame(selected,selectedProfile,selectedFund);persist();playSound('day');nextView('play');}break;
+ case 'start':if(view!=='home')return;{if(!recoveryPrompt(profileStorage,[KEY],lang))return;const previous=restore(get(KEY));if(previous&&previous.phase!=='end'&&!confirm(t('Bulan biasa sedia ada akan diganti. Teruskan?','Your existing regular month will be replaced. Continue?')))return;kind='regular';dailyDate=null;state=newGame(selected,selectedProfile,selectedFund);globalThis.BeyondAnalytics?.track('game_start');persist();playSound('day');nextView('play');}break;
  case 'menu':goHome();break;
  case 'leaderboard':nextView('leaderboard');break;
  case 'daily-start':startDaily();break;
@@ -137,7 +137,7 @@ $('game').addEventListener('click',async e=>{
  case 'withdraw-fund':if(view==='play'&&state.phase==='choice'&&isReal(state)&&state.fund>=50){state=transfer(state,-50);persist();playSound(transferCue(-50));update();}break;
  case 'resume':if(!state)return;nextView(state.phase==='end'?'end':'play');break;
  case 'restart':restartActive();break;
- case 'next':if(!state||state.phase!=='review')return;state=advance(state);persist();if(kind==='daily'&&state.phase==='end'&&recoveryPrompt(profileStorage,[BEST],lang))set(BEST,JSON.stringify(recordBest(get(BEST),dailyDate,state)));playSound(state.phase==='end'?'month':'day');nextView(state.phase==='end'?'end':'play');break;
+ case 'next':if(!state||state.phase!=='review')return;state=advance(state);globalThis.BeyondAnalytics?.track('game_play');persist();if(kind==='daily'&&state.phase==='end'&&recoveryPrompt(profileStorage,[BEST],lang))set(BEST,JSON.stringify(recordBest(get(BEST),dailyDate,state)));if(state.phase==='end')globalThis.BeyondAnalytics?.track('game_complete');playSound(state.phase==='end'?'month':'day');nextView(state.phase==='end'?'end':'play');break;
  case 'new':if(kind==='daily'){state=newDaily(dailyDate);persist();nextView('play')}else goHome();break;
  case 'card':if(view==='end')await scorecard(false);break;
  case 'download':if(view==='end')await scorecard(true);break;

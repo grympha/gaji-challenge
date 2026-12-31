@@ -60,7 +60,7 @@ function focusAfterRender(saved){
 function records(){try{return legacy.archive(JSON.parse(get(ARCHIVE)||'[]'))}catch{return []}}
 const track=()=>life.TRACKS.find(x=>x.id===s.track),profile=()=>life.profile(s);
 function persist(){if(s)saveAvailable=set(KEY,JSON.stringify(s))}
-function show(next,scroll=false,message='',cue=null){const prior=s,keepLegacy=legacyOpen&&prior?.phase==='plan'&&next.phase==='plan'&&!medical.required(next);s=life.enableLifetime(life.enableAdventure(next));if(!prior||prior.phase!==s.phase||prior.month!==s.month||medical.required(s)&&!medical.required(prior)){activeTab='home';assetOpen=false;legacyOpen=Boolean(keepLegacy);hustleOpen=false;lifestyleOpen=false;legacyPlan='';}if(leaveMonth<(s?.month||1)||leaveMonth>(s?.month||1)+3)leaveMonth=s?.month||1;status=message;persist();if(cue)playSound(cue);render();if(scroll)window.scrollTo(0,0)}
+function show(next,scroll=false,message='',cue=null){const prior=s,keepLegacy=legacyOpen&&prior?.phase==='plan'&&next.phase==='plan'&&!medical.required(next);s=life.enableLifetime(life.enableAdventure(next));if(!prior||prior.phase!==s.phase||prior.month!==s.month||medical.required(s)&&!medical.required(prior)){activeTab='home';assetOpen=false;legacyOpen=Boolean(keepLegacy);hustleOpen=false;lifestyleOpen=false;legacyPlan='';}if(leaveMonth<(s?.month||1)||leaveMonth>(s?.month||1)+3)leaveMonth=s?.month||1;status=message;persist();if(prior&&prior.month<s.month)globalThis.BeyondAnalytics?.track('game_milestone');if(prior&&!prior.ending&&s.ending)globalThis.BeyondAnalytics?.track('game_complete');if(cue)playSound(cue);render();if(scroll)window.scrollTo(0,0)}
 function render(){
  const previousFocus=focusBeforeRender();
  document.documentElement.lang=lang?'en':'ms';by('language').textContent=lang?'BM':'EN';by('language').setAttribute('aria-label',lang?'Tukar ke Bahasa Melayu':'Switch to English');
@@ -233,7 +233,7 @@ by('life').addEventListener('click',e=>{
   if(b.dataset.track&&!s){selectedTrack=b.dataset.track;render();return}
   if(b.dataset.pace&&s?.phase==='plan'){pace=b.dataset.pace;set('gaji-life-pace-v1',pace);render();return}
   if(b.dataset.plan&&s.phase==='plan'){actionId=b.dataset.plan;render();return}
-  if(b.dataset.choice!==undefined&&s?.phase==='play'){const next=life.decide(s,Number(b.dataset.choice));show(next,medical.required(next)&&next.plan?.id!=='hospital','',medical.required(next)&&next.plan?.id!=='hospital'?'warning':decisionCue(s.cash,next.cash,next.game.history.at(-1)));return}
+  if(b.dataset.choice!==undefined&&s?.phase==='play'){const next=life.decide(s,Number(b.dataset.choice));globalThis.BeyondAnalytics?.track('game_play');show(next,medical.required(next)&&next.plan?.id!=='hospital','',medical.required(next)&&next.plan?.id!=='hospital'?'warning':decisionCue(s.cash,next.cash,next.game.history.at(-1)));return}
   switch(b.dataset.action){
    case 'future-transfer':show(lifetime.transfer(s,b.dataset.kind,Number(b.dataset.amount)),false,t('Simpanan dikemas kini.','Savings updated.'),'save');break;
    case 'future-contribution':show(lifetime.setContribution(s,b.dataset.kind,Number(b.dataset.amount)),false,'','decision');break;
@@ -293,8 +293,8 @@ by('life').addEventListener('click',e=>{
    case 'lifestyle-buy':{const x=look.ITEMS.find(o=>o.id===b.dataset.id);if(!x)break;if(confirm(t('Beli '+L(x.label)+' dengan '+money(x.price)+' tunai permainan? Tiada wang sebenar.','Buy '+L(x.label)+' for '+money(x.price)+' simulated cash? No real money.')))show(look.buy(s,x.id),false,t('Hiasan dibeli dan dipaparkan.','Item purchased and displayed.'),'save');break;}
    case 'lifestyle-toggle':show(look.toggle(s,b.dataset.id),false,t('Hiasan dikemas kini.','Display updated.'),'decision');break;
    case 'recovery-export':downloadRecovery(profileStorage);break;
-   case 'start-life':if(!recoveryPrompt(profileStorage,[KEY],lang))break;show(life.enableAdventure(life.newLife(selectedTrack)),true,'','day');break;
-   case 'begin-month':show(life.startMonth(s,actionId,pace,2,true),true,'','day');break;
+   case 'start-life':if(!recoveryPrompt(profileStorage,[KEY],lang))break;globalThis.BeyondAnalytics?.track('game_start');show(life.enableAdventure(life.newLife(selectedTrack)),true,'','day');break;
+   case 'begin-month':globalThis.BeyondAnalytics?.track('game_play');show(life.startMonth(s,actionId,pace,2,true),true,'','day');break;
    case 'next-day':{const next=life.nextDay(s);show(next,true,'',next.phase==='recap'?'month':'day');break;}
    case 'reserve':show(life.reserve(s,Number(b.dataset.amount)),false,'',transferCue(Number(b.dataset.amount)));break;
    case 'workshop-edit':show(life.editWorkshop(s,b.dataset.edit,Number(b.dataset.id)),false,'','decision');break;
